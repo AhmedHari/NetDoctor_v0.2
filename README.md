@@ -9,6 +9,11 @@ NetDoctor helps users investigate connectivity with real ICMP, DNS and TCP measu
 ## Try it online
 The public demo is deliberately **simulation-only**. Select healthy connection, DNS failure, elevated latency/packet loss or connection failure. Try history, charts, monitoring, English/Arabic mode and JSON export. It does not run real network probes or collect device information. For actual measurements, install the local Python application below.
 
+![NetDoctor public demo showing fictional healthy and failure scenarios, history, and trends](docs/netdoctor-demo-1798428025876.jpg)
+
+### Web demo verification (December 28, 2026)
+The deployed HTTPS page was opened in a browser. All four fictional scenarios, Arabic mode (including translated DNS/outage guidance), monitoring start/stop with repeated samples, historical selection, chart updates and clearing session history were manually checked. The JSON export action was exercised; the browser print-to-PDF action was not independently verified. These are simulated scenarios, not actual network outages.
+
 ## Verified on macOS
 On December 28, 2026, the application was installed and tested on an Apple Silicon MacBook Air M2 with Python 3.9 and Safari. **All 13 automated tests passed in 3.138 seconds.** Live ICMP, DNS, TCP, periodic monitoring, historical charts, PDF export and an authorized loopback TCP port test were also verified. See [verification](docs/TESTING_V02.md) for the distinction between live and mocked tests.
 
