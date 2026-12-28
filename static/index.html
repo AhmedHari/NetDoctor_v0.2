@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetDoctor — Intelligent Network Diagnostics</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="shell top-inner">
+  <div class="brand"><span class="mark">✚</span><div><strong>NetDoctor</strong><small data-i18n="subtitle">Intelligent Network Diagnostics</small></div></div>
+  <button id="language" class="quiet" type="button">العربية</button>
+</div></header>
+<main class="shell">
+  <section class="hero">
+    <div><div class="eyebrow" data-i18n="eyebrow">YOUR NETWORK, EXPLAINED</div><h1 data-i18n="headline">Find the next step, faster.</h1><p data-i18n="intro">Run a focused check of your connection and keep a private history on this device.</p></div>
+    <button id="run" class="primary" type="button" data-i18n="run">Run diagnostics →</button>
+  </section>
+  <p id="message" class="notice" role="status" aria-live="polite" data-i18n="ready">Ready when you are. No test runs automatically.</p>
+  <section class="metrics" aria-label="Diagnostics">
+    <article class="metric"><span data-i18n="connectivity">TCP connectivity</span><strong id="connectivity">—</strong><small>1.1.1.1 : 443</small></article>
+    <article class="metric"><span data-i18n="latency">Average latency</span><strong id="latency">—</strong><small data-i18n="icmp">ICMP to 1.1.1.1 · 4 packets</small></article>
+    <article class="metric"><span data-i18n="loss">Packet loss</span><strong id="loss">—</strong><small data-i18n="icmp">ICMP to 1.1.1.1 · 4 packets</small></article>
+    <article class="metric"><span data-i18n="dns">DNS resolution</span><strong id="dns">—</strong><small>example.com</small></article>
+  </section>
+  <div class="grid">
+    <section class="panel"><div class="section-head"><div><div class="eyebrow" data-i18n="assessment">ASSESSMENT</div><h2 data-i18n="next">Recommended next steps</h2></div><span class="badge" data-i18n="rules">RULE-BASED</span></div>
+      <ul id="tips"><li data-i18n="noresult">Run diagnostics to see measured results and suggestions.</li></ul>
+      <details><summary data-i18n="details">Local connection details (private)</summary><pre id="details">—</pre></details>
+    </section>
+    <section class="panel"><div class="section-head"><div><div class="eyebrow" data-i18n="historytag">ON THIS DEVICE</div><h2 data-i18n="history">Recent history</h2></div><div class="exports"><a id="pdf" class="link hidden" href="#" data-i18n="pdf">Download PDF ↓</a><a id="report" class="link hidden" href="#" data-i18n="download">Download JSON ↓</a></div></div>
+      <p class="muted" data-i18n="historyhelp">Up to 50 recent runs are shown. Exports omit local identifiers and raw errors.</p>
+      <div id="history" class="history"><p data-i18n="empty">No saved runs yet.</p></div>
+    </section>
+  </div>
+  <section class="panel trends">
+    <div class="section-head"><h2 data-i18n="trends">Connection trends</h2><span id="monitorstate" role="status" class="badge">Stopped</span></div>
+    <div class="chart-grid"><div><h3 data-i18n="latency">Average latency</h3><canvas id="latencychart" role="img" aria-label="Latency history"></canvas></div><div><h3 data-i18n="loss">Packet loss</h3><canvas id="losschart" role="img" aria-label="Packet loss history"></canvas></div></div>
+    <p><span data-i18n="variation">RTT variation (standard deviation)</span>: <strong id="variation">—</strong></p>
+    <p id="chartsummary" class="muted" aria-live="polite"></p>
+    <div class="monitor-controls"><label><span data-i18n="interval">Monitoring interval (seconds)</span><input id="interval" type="number" min="60" max="3600" value="120"></label><button id="start" class="secondary" data-i18n="start">Start monitoring</button><button id="stop" class="secondary" disabled data-i18n="stop">Stop monitoring</button></div>
+    <p class="muted" data-i18n="monitorhelp">Runs only while this tab is open; starts only when requested. Failed probes are alerts, not proof of an outage.</p><p id="alert" role="status" class="notice"></p>
+  </section>
+  <section class="panel trends"><h2 data-i18n="settings">Privacy and history</h2><form id="settingsform"><label class="check"><input id="private" type="checkbox" checked><span data-i18n="private">Hide and remove local identifiers from history</span></label><div class="monitor-controls"><label><span data-i18n="retention">Retention (days)</span><input id="retention" type="number" min="1" max="365" value="30" required></label><button class="secondary" data-i18n="save">Save settings</button><button id="clear" type="button" class="danger" data-i18n="clear">Delete history</button></div></form><p id="settingsstatus" role="status" class="muted"></p></section>
+  <div class="grid tools">
+    <section class="panel"><div class="eyebrow" data-i18n="tool">OPTIONAL TOOL</div><h2 data-i18n="porttitle">Test one TCP port</h2>
+      <p class="muted" data-i18n="porthelp">Only test a host you own or have permission to test.</p>
+      <form id="portform"><div class="fields"><label><span data-i18n="host">Host or IP</span><input id="host" required maxlength="253" placeholder="127.0.0.1"></label><label><span data-i18n="port">Port</span><input id="port" required type="number" min="1" max="65535" placeholder="8000"></label></div>
+      <label class="check"><input id="authorized" type="checkbox" required><span data-i18n="permission">I have permission to test this host.</span></label><button class="secondary" data-i18n="testport">Test port</button></form><p id="portresult" role="status">—</p>
+    </section>
+    <section class="panel"><div class="eyebrow" data-i18n="privacy">PRIVACY FIRST</div><h2 data-i18n="neighbors">Local neighbors</h2><p class="muted" data-i18n="neighborhelp">Show the existing ARP cache only. No subnet scan is performed; the list may be incomplete or stale.</p>
+      <button id="neighbors" class="secondary" type="button" data-i18n="show">Show passive cache</button><pre id="neighborresult"></pre>
+    </section>
+  </div>
+  <footer data-i18n="footer">Local-only dashboard · Probes are evidence, not proof of root cause. Review reports before sharing.</footer>
+</main>
+</body></html>
