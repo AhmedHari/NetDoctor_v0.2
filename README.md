@@ -1,11 +1,22 @@
 # NetDoctor — Intelligent Network Diagnostics
 
-**v0.2.0 | local-first diagnostic prototype**
+**v0.2.0 | Local-first networking engineering prototype**
 
-NetDoctor helps a single user investigate connectivity by measuring real ICMP, DNS and TCP probes and showing evidence-based recommendations. It is not a root-cause oracle, certified audit, or production monitoring platform.
+NetDoctor helps users investigate connectivity with real ICMP, DNS and TCP measurements, historical charts, evidence-based troubleshooting and privacy-conscious reports. It is an AI-assisted engineering project, not an automated root-cause oracle or production monitoring platform.
+
+## Verified on macOS
+
+On December 28, 2026, the application was installed and tested on an Apple Silicon MacBook Air M2 with Python 3.9 and Safari. **All 13 automated tests passed in 3.138 seconds.** Live ICMP, DNS, TCP, periodic monitoring, historical charts, PDF export and an authorized loopback TCP port test were also verified. See [verification](docs/TESTING_V02.md) for the distinction between live and mocked tests.
 
 ## Quick start (macOS)
-Python 3.9+ and a system browser are required. In Terminal, navigate into this extracted folder:
+
+Clone or download the repository, open Terminal in the project folder and run:
+
+```sh
+bash start.sh
+```
+
+Alternatively:
 
 ```sh
 python3 -m venv .venv
@@ -14,36 +25,47 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
 
-Open **http://127.0.0.1:8000**. Click Run diagnostics. Press Ctrl-C in Terminal to stop. You can also run `bash start.sh` to install dependencies on the first launch and open the dashboard. Internet access is required for initial dependency installation.
+Open **http://127.0.0.1:8000**, click Run diagnostics, and keep Terminal open. Stop with Ctrl-C. Python 3.9+ is required; initial dependency installation needs internet access. Prefer a maintained Python version for future development.
 
 ## Features
-- Default IPv4 route and interface detection on macOS and best-effort Linux support.
-- Four ICMP requests to the gateway and 1.1.1.1; mean round-trip time, loss and round-trip standard deviation (not one-way jitter).
-- System DNS lookup for example.com and TCP connection to 1.1.1.1:443.
-- Evidence-based English/Arabic guidance; Arabic labels and recommendations, with raw technical output and PDF reports in English.
-- History charts of latency and packet loss; missing measurements remain gaps.
-- Optional tab-based periodic monitoring, 60–3600 seconds between completed checks. Starts only by request; stop prevents future checks but does not interrupt an in-flight probe. Closing the tab stops scheduling; browser sleep/throttling can delay measurements. Alerts are in-app only, not OS notifications.
-- Privacy-safe JSON and PDF reports for individual saved runs.
-- Default 30-day retention, configurable 1–365 days; applied during history access/saves. User can clear history and choose to remove local identifiers from stored results. Privacy mode is on by default; saving enabled privacy mode also redacts existing rows.
-- One authorized TCP host and port test; passive ARP/neighbor cache view, no active subnet scanning.
+
+- Default IPv4 route and interface detection on macOS; best-effort Linux support.
+- Four ICMP requests to the gateway and 1.1.1.1; mean RTT, loss and RTT standard deviation (not one-way jitter).
+- System DNS lookup for example.com and TCP connectivity to 1.1.1.1:443.
+- Rule-based English and Arabic guidance; technical output and PDF reports remain in English.
+- History charts for latency and packet loss; missing measurements remain gaps.
+- Opt-in periodic monitoring in an open browser tab, 60–3600 seconds between completed checks. Stop prevents future checks, not an in-flight probe. Browser throttling may delay checks. Alerts are in-app only.
+- Redacted JSON and PDF reports for individual saved runs.
+- Configurable history retention (1–365 days; default 30), history deletion and privacy settings.
+- Authorized single-host TCP port tests and passive ARP cache inspection; no active subnet scanning.
 
 ## Architecture
-Browser → FastAPI loopback API → diagnostics adapter (OS commands and sockets) → SQLite → reports and visualizations.
-No cloud API, analytics, AI service, or account required. Default connectivity checks contact public endpoints and your resolver, so they are not offline.
-Read [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [verification](docs/TESTING_V02.md), and [demo](docs/DEMO.md).
 
-## Tests
+Browser → FastAPI loopback API → operating-system diagnostics and sockets → SQLite → reports and charts.
+
+No cloud API, analytics, AI service or account is required. Default probes contact public endpoints and your configured DNS resolver.
+
+[Architecture guide](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING_V02.md) · [Demo guide](docs/DEMO.md) · [Changelog](docs/CHANGELOG.md)
+
+## Automated testing
+
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
-Tests include actual loopback TCP open/closed and localhost resolution; API and ICMP error tests use fixtures. Ping integration is skipped if the executable is missing. See verification for the actual test environment and browser limitation.
 
-## Privacy
-History is stored outside this project in `~/Library/Application Support/NetDoctor/history.sqlite3` with user-only permissions (the location can be overridden with NETDOCTOR_DATA_DIR). SQLite storage is **not encrypted**. Retention/deletion/redaction do not securely wipe prior copies, SQLite freed pages, backups, cloud sync or downloads. Older v0.1 history may contain raw identifiers: enabling privacy and explicitly saving settings redacts old rows; the default view/export also masks them. Never share the database. See security notes about the earlier possible iCloud copy. Do not bind the backend publicly, use a reverse proxy, run multiple workers, or treat the API as authenticated. Only test authorized hosts.
+Tests include live localhost TCP and DNS, real loopback ping on supported systems, and fixtures for ICMP parsing, failure handling, history, privacy, reports and API validation. The test using system ping is skipped if that command is unavailable.
+
+## Privacy and safety
+
+History is stored outside the repository at `~/Library/Application Support/NetDoctor/history.sqlite3` with user-only permissions. SQLite is **not encrypted**. Redaction and deletion do not securely erase prior copies, backups, freed database pages or downloads. Keep privacy mode enabled and explicitly save its settings to redact legacy rows. Never share the database. Review reports before sharing.
+
+Run only on localhost. Do not bind the backend publicly, reverse proxy it, use multiple workers, or assume the API is authenticated. Only test hosts you own or have permission to test.
 
 ## Limitations
-ICMP filtering can look like packet loss; 4 probes are a small sample. DNS results can be cached. An unavailable probe is not an outage. A single target cannot prove an ISP fault. IPv6-only networks, VPNs, captive portals and broader site testing need additional work. Reports omit local identifiers and raw errors but retain timestamps and endpoint measurements; review before sharing. Linux support is best-effort; macOS and browser acceptance testing of this updated release remains required. No encryption, authentication, OS alerts, throughput testing, or multi-user support.
 
-## Publication
-This archive contains source and documentation, not the original Git metadata, machine-specific virtual environment, private data or original screenshots. No remote has been created. After local review, initialize a new Git repo or copy the changes into your existing one. Review the license before publishing.
+ICMP filtering can appear as packet loss; four probes are a small sample. DNS may be cached. A failed probe does not prove an outage or identify an ISP fault. Linux support is best-effort; IPv6-only networks, captive portals, VPNs, broader platform testing, controlled outages and accessibility need further validation. There is no encryption, authentication, OS-level alerting, throughput testing or multi-user support. Arabic interface acceptance testing and commercial deployment remain pending.
+
+## Portfolio status
+
+Working local prototype; verified on macOS. Public source release is intended for education and portfolio review, not production deployment. License selection remains pending. Original private databases, local environments and personal screenshots are excluded.
